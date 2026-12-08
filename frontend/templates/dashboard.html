@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <div>
+        <h1 style="font-size: 1.75rem; color: var(--primary-dark);">Welcome, {{ user_name }}</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">User Dashboard • Monitor transactions and track automated issue tickets.</p>
+    </div>
+    <div>
+        <a href="{{ url_for('user.transaction_page') }}" class="btn btn-primary">
+            ➕ Simulate Transaction
+        </a>
+    </div>
+</div>
+
+<!-- Metrics Cards -->
+<div class="stats-grid">
+    <div class="stat-box">
+        <div class="label">Total Transactions</div>
+        <div class="num">{{ stats.total_transactions }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Simulated in portal</div>
+    </div>
+    <div class="stat-box">
+        <div class="label">Generated Tickets</div>
+        <div class="num" style="color: var(--warning);">{{ stats.total_tickets }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Automated detection</div>
+    </div>
+    <div class="stat-box">
+        <div class="label">Active Inquiries</div>
+        <div class="num" style="color: var(--primary-light);">{{ stats.active_tickets }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Under officer review</div>
+    </div>
+    <div class="stat-box">
+        <div class="label">Resolved Issues</div>
+        <div class="num" style="color: var(--success);">{{ stats.resolved_tickets }}</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Closed complaints</div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="card">
+    <div class="card-title">
+        <span>Recent Transactions</span>
+        <a href="{{ url_for('transactions.transactions') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+
+    {% if recent_txns %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Txn ID</th>
+                    <th>Date & Time</th>
+                    <th>Institution / Merchant</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Reference Code</th>
+                    <th>Ticket</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for txn in recent_txns %}
+                <tr>
+                    <td><strong>{{ txn.transaction_id }}</strong></td>
+                    <td>{{ txn.date_time|datetime_format }}</td>
+                    <td>{{ txn.institution }}</td>
+                    <td>₹{{ "%.2f"|format(txn.amount) }}</td>
+                    <td><span class="badge {{ txn.status|status_badge }}">{{ txn.status }}</span></td>
+                    <td><code>{{ txn.reference_code }}</code></td>
+                    <td>
+                        {% if txn.ticket_id %}
+                            <a href="{{ url_for('tickets.ticket_detail', id=txn.ticket_id) }}" style="font-weight: 600; color: var(--primary);">
+                                {{ txn.ticket_id }}
+                            </a>
+                        {% else %}
+                            <span style="color: var(--text-muted); font-size: 0.85rem;">None</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('transactions.transaction_detail', id=txn.transaction_id) }}" class="btn btn-secondary btn-sm">
+                            Receipt
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align: center; color: var(--text-muted); padding: 1.5rem 0;">No transactions yet. Click 'Simulate Transaction' to begin.</p>
+    {% endif %}
+</div>
+
+<!-- Recent Tickets -->
+<div class="card">
+    <div class="card-title">
+        <span>My Active Complaints & Support Tickets</span>
+        <a href="{{ url_for('tickets.tickets') }}" class="btn btn-secondary btn-sm">View All Tickets</a>
+    </div>
+
+    {% if recent_tickets %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Linked Txn</th>
+                    <th>Problem Category</th>
+                    <th>Priority</th>
+                    <th>Complaint Status</th>
+                    <th>Latest Update</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tkt in recent_tickets %}
+                <tr>
+                    <td><strong>{{ tkt.ticket_id }}</strong></td>
+                    <td>{{ tkt.transaction_id }} (₹{{ "%.2f"|format(tkt.amount) }})</td>
+                    <td>{{ tkt.problem }}</td>
+                    <td><span class="badge badge-secondary">{{ tkt.priority }}</span></td>
+                    <td><span class="badge {{ tkt.status|status_badge }}">{{ tkt.status }}</span></td>
+                    <td>{{ tkt.updated_at|datetime_format }}</td>
+                    <td>
+                        <a href="{{ url_for('tickets.ticket_detail', id=tkt.ticket_id) }}" class="btn btn-primary btn-sm">
+                            Track
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align: center; color: var(--text-muted); padding: 1.5rem 0;">No support tickets recorded.</p>
+    {% endif %}
+</div>
+{% endblock %}

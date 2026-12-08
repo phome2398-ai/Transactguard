@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 480px; margin: 3rem auto;">
+    <div class="card">
+        <h2 class="card-title">User Login</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+            Sign in to submit simulated transactions, report payment issues, and track your complaint tickets.
+        </p>
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="name@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Log In</button>
+        </form>
+
+        <div style="margin-top: 1.25rem; text-align: center; font-size: 0.9rem;">
+            Don't have an account? <a href="{{ url_for('auth.register') }}" style="color: var(--primary-light); font-weight: 600;">Register Here</a>
+        </div>
+
+        <div class="quick-fill-box">
+            <strong>Demo Quick Login:</strong>
+            <div style="margin-top: 0.4rem;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="fillLoginForm('alice@example.com', 'Alice@123')">Alice Smith (User 1)</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="fillLoginForm('bob@example.com', 'Bob@123')">Bob Johnson (User 2)</button>
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-muted);">
+                Are you an institution or bank officer? <a href="{{ url_for('auth.officer_login') }}">Officer Portal Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

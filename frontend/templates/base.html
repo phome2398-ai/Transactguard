@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title|default("Transaction Problem Detection & Alert System") }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="{{ url_for('user.home') }}" class="brand">
+        <span>🛡️</span>
+        <div>
+            <div>TransactGuard</div>
+            <div style="font-size: 0.65rem; color: #94a3b8; font-weight: normal;">Academic Mini Project • PDR Prototype</div>
+        </div>
+    </a>
+    
+    <ul class="nav-links">
+        {% if session.get('role') == 'user' %}
+            <li><a href="{{ url_for('user.dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('user.transaction_page') }}">New Transaction</a></li>
+            <li><a href="{{ url_for('transactions.transactions') }}">History</a></li>
+            <li><a href="{{ url_for('tickets.tickets') }}">My Tickets</a></li>
+            <li>
+                <a href="{{ url_for('notifications.notifications') }}">
+                    Notifications
+                    <span id="nav-notif-badge" class="badge-count" style="display: none;">0</span>
+                </a>
+            </li>
+            <li class="nav-user-badge">👤 {{ session.get('user_name') }} (User)</li>
+            <li><a href="{{ url_for('auth.logout') }}" style="color: #f87171;">Logout</a></li>
+        {% elif session.get('role') == 'officer' %}
+            <li><a href="{{ url_for('officer.dashboard') }}">Officer Console</a></li>
+            <li><a href="{{ url_for('tickets.tickets') }}">All Tickets</a></li>
+            <li class="nav-user-badge">👮 {{ session.get('officer_name') }} ({{ session.get('institution') }})</li>
+            <li><a href="{{ url_for('auth.logout') }}" style="color: #f87171;">Logout</a></li>
+        {% else %}
+            <li><a href="{{ url_for('auth.login') }}">User Login</a></li>
+            <li><a href="{{ url_for('auth.register') }}">Register</a></li>
+            <li><a href="{{ url_for('auth.officer_login') }}" style="color: #38bdf8;">Officer Portal</a></li>
+        {% endif %}
+    </ul>
+</nav>
+
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    <span>{{ message }}</span>
+                    <span style="cursor: pointer;" onclick="this.parentElement.remove();">&times;</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if error_msg %}
+        <div class="card" style="text-align: center; padding: 3rem;">
+            <h2 style="color: var(--danger); margin-bottom: 1rem;">Notice</h2>
+            <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 1.5rem;">{{ error_msg }}</p>
+            <a href="{{ url_for('user.home') }}" class="btn btn-primary">Return Home</a>
+        </div>
+    {% else %}
+        {% block content %}{% endblock %}
+    {% endif %}
+</div>
+
+<footer>
+    <p><strong>Transaction Problem Detection and Alert System</strong></p>
+    <p>5th-Semester Academic Mini Project • Designed strictly according to the PDR Specification</p>
+    <p style="font-size: 0.75rem; color: #64748b; margin-top: 0.5rem;">Safe Academic Prototype • Real banking credentials (PIN/OTP/CVV) are never collected</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

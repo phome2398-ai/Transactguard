@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 480px; margin: 3rem auto;">
+    <div class="card" style="border-top: 4px solid var(--secondary);">
+        <h2 class="card-title">Responsible Officer Login</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+            Restricted access portal for institution / bank grievance officers (PDR Section 6, 11).
+        </p>
+
+        <form method="POST" action="{{ url_for('auth.officer_login') }}">
+            <div class="form-group">
+                <label for="email">Officer Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="officer@bank.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Security Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Enter officer password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem; background-color: var(--secondary);">
+                Authenticate as Officer
+            </button>
+        </form>
+
+        <div class="quick-fill-box" style="margin-top: 1.5rem;">
+            <strong>Demo Officer Credential:</strong>
+            <div style="margin-top: 0.4rem;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="fillLoginForm('officer@bank.com', 'Officer@123')">
+                    Officer Sharma (Central Bank Portal)
+                </button>
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-muted);">
+                Are you a standard user? <a href="{{ url_for('auth.login') }}">Return to User Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

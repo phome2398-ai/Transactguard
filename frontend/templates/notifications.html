@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 760px; margin: 1.5rem auto;">
+    <div class="card">
+        <div class="card-title">
+            <div>
+                <span>In-App Notifications</span>
+                {% if unread_count > 0 %}
+                    <span class="badge badge-danger" style="margin-left: 0.5rem;">{{ unread_count }} Unread</span>
+                {% endif %}
+            </div>
+            {% if unread_count > 0 %}
+            <form method="POST" action="{{ url_for('notifications.mark_all_read') }}" style="display: inline;">
+                <button type="submit" class="btn btn-secondary btn-sm">Mark All as Read</button>
+            </form>
+            {% endif %}
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+            Real-time automated alerts for problem detection, ticket generation, and officer status updates (PDR Section 6, 11).
+        </p>
+
+        {% if notifications %}
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for notif in notifications %}
+            <div style="padding: 1rem; border-radius: var(--radius); border: 1px solid var(--border); {% if not notif.read_status %}background: #eff6ff; border-color: #bfdbfe; font-weight: 500;{% else %}background: white;{% endif %} display: flex; justify-content: space-between; align-items: center;">
+                <div style="flex: 1;">
+                    <div style="font-size: 0.95rem; color: #1e293b; margin-bottom: 0.25rem;">
+                        {{ notif.message }}
+                    </div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">
+                        Sent at: {{ notif.sent_at|datetime_format }} &bull; Channel: <code>{{ notif.channel }}</code>
+                        {% if notif.ticket_id %}
+                            &bull; <a href="{{ url_for('tickets.ticket_detail', id=notif.ticket_id) }}" style="color: var(--primary); font-weight: 600;">Track {{ notif.ticket_id }}</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if not notif.read_status %}
+                <form method="POST" action="{{ url_for('notifications.mark_read', id=notif.notification_id) }}" style="margin-left: 1rem;">
+                    <button type="submit" class="btn btn-secondary btn-sm" title="Mark as read">✓ Read</button>
+                </form>
+                {% else %}
+                <span style="color: var(--text-muted); font-size: 0.8rem; margin-left: 1rem;">Read</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">No notifications received yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

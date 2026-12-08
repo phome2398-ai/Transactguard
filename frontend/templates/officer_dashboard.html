@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <div>
+        <h1 style="font-size: 1.75rem; color: var(--primary-dark);">Officer Grievance Console</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+            Officer: <strong>{{ officer_name }}</strong> &bull; {{ institution }} (PDR Section 6, 8)
+        </p>
+    </div>
+</div>
+
+<!-- Metrics Counters -->
+<div class="stats-grid">
+    <a href="{{ url_for('officer.dashboard') }}" style="text-decoration: none;">
+        <div class="stat-box">
+            <div class="label">Total Complaints</div>
+            <div class="num">{{ metrics.total }}</div>
+        </div>
+    </a>
+    <a href="{{ url_for('officer.dashboard', status='New') }}" style="text-decoration: none;">
+        <div class="stat-box" style="border-top: 3px solid var(--primary-light);">
+            <div class="label">New Alerts</div>
+            <div class="num" style="color: var(--primary-light);">{{ metrics.new }}</div>
+        </div>
+    </a>
+    <a href="{{ url_for('officer.dashboard', status='Under Investigation') }}" style="text-decoration: none;">
+        <div class="stat-box" style="border-top: 3px solid var(--warning);">
+            <div class="label">Under Investigation</div>
+            <div class="num" style="color: var(--warning);">{{ metrics.under_investigation }}</div>
+        </div>
+    </a>
+    <a href="{{ url_for('officer.dashboard', status='Requires Bank Action') }}" style="text-decoration: none;">
+        <div class="stat-box" style="border-top: 3px solid var(--orange);">
+            <div class="label">Requires Bank Action</div>
+            <div class="num" style="color: var(--orange);">{{ metrics.requires_bank_action }}</div>
+        </div>
+    </a>
+    <a href="{{ url_for('officer.dashboard', status='Resolved') }}" style="text-decoration: none;">
+        <div class="stat-box" style="border-top: 3px solid var(--success);">
+            <div class="label">Resolved</div>
+            <div class="num" style="color: var(--success);">{{ metrics.resolved }}</div>
+        </div>
+    </a>
+</div>
+
+<!-- Filters Card -->
+<div class="card" style="padding: 1rem 1.25rem;">
+    <form method="GET" action="{{ url_for('officer.dashboard') }}" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 180px;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Search (Ticket, Txn, User, Institution)</label>
+            <input type="text" name="q" value="{{ current_search }}" class="form-control" placeholder="Search...">
+        </div>
+
+        <div style="width: 180px;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Status Filter</label>
+            <select name="status" class="form-control">
+                <option value="">All Statuses</option>
+                <option value="New" {% if current_status == 'New' %}selected{% endif %}>New</option>
+                <option value="Under Investigation" {% if current_status == 'Under Investigation' %}selected{% endif %}>Under Investigation</option>
+                <option value="Requires Bank Action" {% if current_status == 'Requires Bank Action' %}selected{% endif %}>Requires Bank Action</option>
+                <option value="Resolved" {% if current_status == 'Resolved' %}selected{% endif %}>Resolved</option>
+            </select>
+        </div>
+
+        <div style="width: 150px;">
+            <label style="font-size: 0.85rem; font-weight: 600;">Priority</label>
+            <select name="priority" class="form-control">
+                <option value="">All Priorities</option>
+                <option value="Normal" {% if current_priority == 'Normal' %}selected{% endif %}>Normal</option>
+                <option value="High" {% if current_priority == 'High' %}selected{% endif %}>High</option>
+            </select>
+        </div>
+
+        <div>
+            <button type="submit" class="btn btn-primary btn-sm" style="padding: 0.65rem 1rem;">Filter</button>
+            <a href="{{ url_for('officer.dashboard') }}" class="btn btn-secondary btn-sm" style="padding: 0.65rem 1rem;">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Complaints Table -->
+<div class="card">
+    <div class="card-title">
+        <span>Grievance Complaints Queue</span>
+        <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: normal;">
+            Showing {{ tickets|length }} tickets
+        </span>
+    </div>
+
+    {% if tickets %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Linked Txn</th>
+                    <th>User / Submitter</th>
+                    <th>Institution</th>
+                    <th>Amount</th>
+                    <th>Problem Category</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tkt in tickets %}
+                <tr>
+                    <td><strong>{{ tkt.ticket_id }}</strong></td>
+                    <td><code>{{ tkt.transaction_id }}</code></td>
+                    <td>{{ tkt.user_name }}<br><small style="color: var(--text-muted);">{{ tkt.user_email }}</small></td>
+                    <td>{{ tkt.institution }}</td>
+                    <td>₹{{ "%.2f"|format(tkt.amount) }}</td>
+                    <td style="max-width: 200px;">{{ tkt.problem }}</td>
+                    <td>
+                        <span class="badge {% if tkt.priority == 'High' %}badge-danger{% else %}badge-secondary{% endif %}">
+                            {{ tkt.priority }}
+                        </span>
+                    </td>
+                    <td><span class="badge {{ tkt.status|status_badge }}">{{ tkt.status }}</span></td>
+                    <td>{{ tkt.created_at|datetime_format }}</td>
+                    <td>
+                        <a href="{{ url_for('tickets.ticket_detail', id=tkt.ticket_id) }}" class="btn btn-primary btn-sm">
+                            Investigate &rarr;
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">No matching complaints found.</p>
+    {% endif %}
+</div>
+{% endblock %}

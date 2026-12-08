@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 680px; margin: 1.5rem auto;">
+    {% if transaction.status == 'Successful' %}
+        <div class="card" style="border-top: 4px solid var(--success); text-align: center; padding: 2.5rem 1.5rem;">
+            <div style="font-size: 3rem; margin-bottom: 0.5rem;">✅</div>
+            <h2 style="color: var(--success); margin-bottom: 0.5rem;">Transaction Successful</h2>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
+                Payment completed normally. No complaint ticket is required (PDR Section 23 Scenario 1).
+            </p>
+
+            <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; text-align: left; max-width: 480px; margin: 0 auto 1.5rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-muted);">Transaction ID:</span>
+                    <strong>{{ transaction.transaction_id }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-muted);">Amount Paid:</span>
+                    <strong>₹{{ "%.2f"|format(transaction.amount) }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-muted);">Institution:</span>
+                    <span>{{ transaction.institution }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="color: var(--text-muted);">Reference Code:</span>
+                    <code>{{ transaction.reference_code }}</code>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="color: var(--text-muted);">Timestamp:</span>
+                    <span>{{ transaction.date_time|datetime_format }}</span>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <a href="{{ url_for('user.transaction_page') }}" class="btn btn-primary">Simulate Another</a>
+                <a href="{{ url_for('user.dashboard') }}" class="btn btn-secondary">Dashboard</a>
+            </div>
+        </div>
+    {% else %}
+        <div class="card" style="border-top: 4px solid var(--danger);">
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                <div style="font-size: 2.5rem;">⚠️</div>
+                <div>
+                    <h2 style="color: var(--danger); margin-bottom: 0.2rem;">Transaction Problem Detected</h2>
+                    <span class="badge {{ transaction.status|status_badge }}" style="font-size: 0.85rem;">
+                        Status: {{ transaction.status }}
+                    </span>
+                </div>
+            </div>
+
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.25rem;">
+                The automated monitoring module identified a transaction problem condition (PDR Section 3, 7).
+                A support ticket has been created automatically and the responsible officer has been notified.
+            </p>
+
+            <!-- Transaction Details Box -->
+            <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 1.25rem;">
+                <div style="font-size: 0.85rem; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 0.5rem;">Transaction Summary</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.9rem;">
+                    <div><span style="color: var(--text-muted);">Txn ID:</span> <strong>{{ transaction.transaction_id }}</strong></div>
+                    <div><span style="color: var(--text-muted);">Amount:</span> <strong>₹{{ "%.2f"|format(transaction.amount) }}</strong></div>
+                    <div><span style="color: var(--text-muted);">Institution:</span> {{ transaction.institution }}</div>
+                    <div><span style="color: var(--text-muted);">Ref Code:</span> <code>{{ transaction.reference_code }}</code></div>
+                    <div><span style="color: var(--text-muted);">Date & Time:</span> {{ transaction.date_time|datetime_format }}</div>
+                    <div><span style="color: var(--text-muted);">Classification:</span> {{ transaction.error_type or transaction.status }}</div>
+                </div>
+            </div>
+
+            <!-- Linked Ticket Card -->
+            {% if ticket %}
+            <div style="background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                    <div style="font-weight: 700; color: var(--primary); font-size: 1.1rem;">
+                        🎫 Support Ticket Generated: {{ ticket.ticket_id }}
+                    </div>
+                    <span class="badge {{ ticket.status|status_badge }}">{{ ticket.status }}</span>
+                </div>
+
+                <div style="font-size: 0.9rem; margin-bottom: 0.5rem;">
+                    <strong>Problem:</strong> {{ ticket.problem }}
+                </div>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                    <strong>Priority:</strong> {{ ticket.priority }} &bull; 
+                    <strong>Assigned:</strong> Awaiting Officer Review &bull; 
+                    <strong>Created:</strong> {{ ticket.created_at|datetime_format }}
+                </div>
+
+                <div style="margin-top: 0.75rem; background: white; padding: 0.65rem 0.85rem; border-radius: 4px; font-size: 0.85rem; border: 1px solid #dbeafe;">
+                    📧 <strong>Structured Alert Dispatched:</strong> Responsible officer email notification generated (PDR Section 16).
+                </div>
+            </div>
+            {% endif %}
+
+            <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+                {% if ticket %}
+                <a href="{{ url_for('tickets.ticket_detail', id=ticket.ticket_id) }}" class="btn btn-primary">
+                    Track Complaint Ticket
+                </a>
+                {% endif %}
+                <a href="{{ url_for('user.transaction_page') }}" class="btn btn-secondary">Simulate Another</a>
+                <a href="{{ url_for('user.dashboard') }}" class="btn btn-secondary">Dashboard</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

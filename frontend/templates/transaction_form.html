@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 640px; margin: 1.5rem auto;">
+    <div class="card">
+        <h2 class="card-title">Simulate Payment Transaction</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+            Test the automated problem detection and alert system (PDR Section 1, 3, 14).
+            Simulate a payment to an educational institution or merchant.
+        </p>
+
+        <form method="POST" action="{{ url_for('transactions.transactions') }}">
+            <div class="form-group">
+                <label for="institution">Institution / Merchant</label>
+                <input type="text" id="institution" name="institution" class="form-control" placeholder="e.g. ABC College Exam Cell" required>
+            </div>
+
+            <div class="form-group">
+                <label for="amount">Transaction Amount (₹)</label>
+                <input type="number" step="0.01" min="1" id="amount" name="amount" class="form-control" placeholder="e.g. 500.00" required>
+            </div>
+
+            <div class="form-group">
+                <label for="simulated_outcome">Simulated Transaction Outcome</label>
+                <select id="simulated_outcome" name="simulated_outcome" class="form-control">
+                    <option value="Successful">Successful (Normal completion - No ticket)</option>
+                    <option value="Pending">Pending (Transaction has not reached final state)</option>
+                    <option value="Failed">Failed (Transaction could not be completed)</option>
+                    <option value="Network Error">Network Error (Connection dropped during processing)</option>
+                    <option value="Technical Error">Technical Error (Internal processing exception)</option>
+                </select>
+                <small style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 0.3rem;">
+                    Non-successful outcomes will automatically trigger ticket generation and officer alerting.
+                </small>
+            </div>
+
+            <div class="form-group" style="background: #f8fafc; border: 1px dashed var(--border); padding: 0.75rem; border-radius: 6px;">
+                <label class="checkbox-label" for="is_incorrect_beneficiary">
+                    <input type="checkbox" id="is_incorrect_beneficiary" name="is_incorrect_beneficiary" value="true" onchange="toggleDiscrepancyNotes(this.checked)">
+                    <span style="color: var(--purple);">Report Incorrect Beneficiary / Account Discrepancy</span>
+                </label>
+                <small style="color: var(--text-muted); font-size: 0.8rem; display: block; margin-top: 0.2rem;">
+                    Check this if money was transferred to an unintended or incorrect account (PDR Section 14).
+                </small>
+            </div>
+
+            <div class="form-group" id="notes-group" style="display: none;">
+                <label for="discrepancy_notes">Discrepancy Details / Notes</label>
+                <textarea id="discrepancy_notes" name="discrepancy_notes" class="form-control" rows="2" placeholder="e.g. Transferred to A/C 987654321 instead of registered College Fee Account"></textarea>
+            </div>
+
+            <div style="background: #fffbeb; border-left: 4px solid var(--warning); padding: 0.75rem; border-radius: 4px; margin-bottom: 1.25rem; font-size: 0.85rem; color: #92400e;">
+                🔒 <strong>Academic Safety Notice:</strong> Never enter real UPI PINs, OTPs, CVVs, or bank passwords. This prototype tests detection and communication flows safely.
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                Submit Simulated Transaction
+            </button>
+        </form>
+
+        <div class="quick-fill-box" style="margin-top: 1.5rem;">
+            <strong>Test Scenarios (PDR Section 23 Quick Buttons):</strong>
+            <div style="margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.3rem;">
+                <button type="button" class="btn btn-success btn-sm" onclick="setTransactionScenario('500', 'ABC College', 'Successful', false)">
+                    1. Success (₹500)
+                </button>
+                <button type="button" class="btn btn-warning btn-sm" onclick="setTransactionScenario('1200', 'ABC Exam Cell', 'Pending', false)">
+                    2. Pending (₹1200)
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="setTransactionScenario('750', 'Hostel Mess', 'Failed', false)">
+                    3. Failed (₹750)
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="setTransactionScenario('2500', 'Electricity Board', 'Network Error', false)">
+                    4. Network Error (₹2500)
+                </button>
+                <button type="button" class="btn btn-warning btn-sm" onclick="setTransactionScenario('350', 'Bookstore', 'Technical Error', false)">
+                    5. Tech Error (₹350)
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" style="background-color: var(--purple);" onclick="setTransactionScenario('4500', 'Tuition Account', 'Successful', true)">
+                    6. Incorrect Beneficiary (₹4500)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleDiscrepancyNotes(checked) {
+    const group = document.getElementById('notes-group');
+    if (group) group.style.display = checked ? 'block' : 'none';
+}
+</script>
+{% endblock %}

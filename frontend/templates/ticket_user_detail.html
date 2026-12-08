@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 800px; margin: 1.5rem auto;">
+    <div style="margin-bottom: 1rem;">
+        <a href="{{ url_for('tickets.tickets') }}" style="color: var(--primary-light); text-decoration: none; font-size: 0.9rem;">
+            &larr; Back to Tickets List
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-title">
+            <span>Ticket Tracking: {{ ticket.ticket_id }}</span>
+            <span class="badge {{ ticket.status|status_badge }}" style="font-size: 0.9rem;">
+                {{ ticket.status }}
+            </span>
+        </div>
+
+        <!-- Visual Stepper Progress Bar (PDR Section 15: New -> Under Investigation -> Resolved) -->
+        <div class="stepper">
+            <div class="step {% if ticket.status in ['New', 'Under Investigation', 'Requires Bank Action', 'Resolved'] %}completed{% endif %}">
+                <div class="step-circle">1</div>
+                <div class="step-label">New (Reported)</div>
+            </div>
+            <div class="step {% if ticket.status in ['Under Investigation', 'Requires Bank Action', 'Resolved'] %}{% if ticket.status == 'Resolved' %}completed{% else %}active{% endif %}{% endif %}">
+                <div class="step-circle">2</div>
+                <div class="step-label">Under Investigation</div>
+            </div>
+            {% if ticket.status == 'Requires Bank Action' %}
+            <div class="step active">
+                <div class="step-circle" style="background: var(--orange);">!</div>
+                <div class="step-label" style="color: var(--orange);">Requires Bank Action</div>
+            </div>
+            {% endif %}
+            <div class="step {% if ticket.status == 'Resolved' %}completed{% endif %}">
+                <div class="step-circle">3</div>
+                <div class="step-label">Resolved</div>
+            </div>
+        </div>
+
+        <!-- Problem & Details -->
+        <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="font-size: 1.05rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 0.5rem;">
+                {{ ticket.problem }}
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; font-size: 0.9rem;">
+                <div><span style="color: var(--text-muted);">Linked Transaction:</span> <strong>{{ ticket.transaction_id }}</strong></div>
+                <div><span style="color: var(--text-muted);">Amount:</span> <strong>₹{{ "%.2f"|format(ticket.amount) }}</strong></div>
+                <div><span style="color: var(--text-muted);">Institution:</span> {{ ticket.institution }}</div>
+                <div><span style="color: var(--text-muted);">Reference Code:</span> <code>{{ ticket.reference_code }}</code></div>
+                <div><span style="color: var(--text-muted);">Priority:</span> <span class="badge badge-secondary">{{ ticket.priority }}</span></div>
+                <div><span style="color: var(--text-muted);">Created:</span> {{ ticket.created_at|datetime_format }}</div>
+            </div>
+        </div>
+
+        <!-- Officer Remarks Box -->
+        <div class="card" style="box-shadow: none; border-color: #bfdbfe; background: #f0fdf4;">
+            <h3 style="font-size: 1rem; color: #166534; margin-bottom: 0.5rem;">Officer Investigation Remarks</h3>
+            <p style="font-size: 0.95rem; color: #1e293b; line-height: 1.5;">
+                {{ ticket.remarks or "A responsible officer has been notified. Investigation is in progress." }}
+            </p>
+            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
+                Last updated at: {{ ticket.updated_at|datetime_format }}
+            </div>
+        </div>
+
+        <!-- Status History Audit Trail (PDR Section 11, 15) -->
+        <div style="margin-top: 1.5rem;">
+            <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary-dark); margin-bottom: 0.75rem;">
+                Status Audit Trail
+            </h3>
+            {% if history %}
+            <ul class="history-timeline">
+                {% for entry in history %}
+                <li class="history-item">
+                    <div class="history-meta">
+                        {{ entry.changed_at|datetime_format }} &bull; Changed by: <strong>{{ entry.changed_by }}</strong>
+                    </div>
+                    <div class="history-text">
+                        Status changed: <span class="badge badge-secondary">{{ entry.old_status }}</span> &rarr; <span class="badge {{ entry.new_status|status_badge }}">{{ entry.new_status }}</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p style="color: var(--text-muted); font-size: 0.85rem;">No status changes recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

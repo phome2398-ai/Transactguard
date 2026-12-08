@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-title">
+        <span>Support & Complaint Tickets</span>
+        {% if session.get('role') == 'user' %}
+            <a href="{{ url_for('user.transaction_page') }}" class="btn btn-primary btn-sm">Report New Issue</a>
+        {% else %}
+            <a href="{{ url_for('officer.dashboard') }}" class="btn btn-secondary btn-sm">Dashboard Overview</a>
+        {% endif %}
+    </div>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+        Lifecycle tracking from issue detection to officer investigation and resolution (PDR Section 13, 15).
+    </p>
+
+    {% if tickets %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Transaction</th>
+                    <th>Institution</th>
+                    <th>Problem Description</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tkt in tickets %}
+                <tr>
+                    <td><strong>{{ tkt.ticket_id }}</strong></td>
+                    <td>
+                        <a href="{{ url_for('transactions.transaction_detail', id=tkt.transaction_id) }}">
+                            {{ tkt.transaction_id }}
+                        </a>
+                        (₹{{ "%.2f"|format(tkt.amount) }})
+                    </td>
+                    <td>{{ tkt.institution }}</td>
+                    <td>{{ tkt.problem }}</td>
+                    <td>
+                        <span class="badge {% if tkt.priority == 'High' %}badge-danger{% else %}badge-secondary{% endif %}">
+                            {{ tkt.priority }}
+                        </span>
+                    </td>
+                    <td><span class="badge {{ tkt.status|status_badge }}">{{ tkt.status }}</span></td>
+                    <td>{{ tkt.updated_at|datetime_format }}</td>
+                    <td>
+                        <a href="{{ url_for('tickets.ticket_detail', id=tkt.ticket_id) }}" class="btn btn-primary btn-sm">
+                            {% if session.get('role') == 'officer' %}Investigate{% else %}Track{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">No support tickets found.</p>
+    {% endif %}
+</div>
+{% endblock %}
